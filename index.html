@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jagoan Sunat - Monitoring Harian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .animate-scan { position: absolute; animation: scan 3s linear infinite; left: 0; width: 100%; height: 4px; background: #22c55e; box-shadow: 0 0 15px #22c55e; z-index: 20; }
+        .jagoan-font { font-family: 'Arial Black', Gadget, sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <!-- SCREEN LOGIN -->
+    <div id="screen-login" class="min-h-screen relative flex items-center justify-center p-6 overflow-hidden">
+        <div class="bg-white/90 backdrop-blur-md p-10 rounded-[3rem] shadow-2xl w-full max-w-md text-center border-4 border-white relative z-10">
+            <div class="bg-yellow-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border-4 border-yellow-200">
+                <i class="fas fa-trophy text-yellow-600 text-4xl animate-bounce"></i>
+            </div>
+            <h1 class="text-3xl font-black text-sky-700 uppercase italic leading-none jagoan-font">Jagoan Sunat</h1>
+            <p class="text-gray-400 font-bold mt-2 mb-8 italic text-sm">Siap untuk petualangan?</p>
+            <input id="input-nama" class="w-full p-5 border-4 border-sky-100 rounded-2xl text-center text-xl font-bold bg-sky-50 text-sky-700 outline-none focus:border-sky-400 shadow-inner" placeholder="Namamu?">
+            <button onclick="login()" class="w-full mt-4 bg-sky-500 text-white font-black py-5 rounded-2xl shadow-[0_6px_0_0_#0369a1] active:translate-y-1 active:shadow-none text-xl uppercase italic">MASUK MARKAS!</button>
+        </div>
+    </div>
+
+    <!-- SCREEN MENU UTAMA -->
+    <div id="screen-menu" class="hidden pb-10">
+        <header class="bg-sky-600 text-white p-8 rounded-b-[3.5rem] shadow-xl mb-8 border-b-8 border-sky-700 text-center">
+            <h1 id="welcome-text" class="text-2xl font-black italic uppercase leading-none jagoan-font">HALO JAGOAN!</h1>
+            <p class="opacity-90 font-bold italic text-sm mt-2">Ayo selesaikan misimu hari ini!</p>
+        </header>
+        
+        <div class="px-6 flex flex-col gap-4 max-w-md mx-auto">
+            <!-- Misi Jagoan -->
+            <button onclick="showScreen('misi')" class="bg-white p-6 rounded-3xl shadow-md flex items-center gap-5 border-b-4 border-slate-200 active:scale-95">
+                <div class="bg-green-100 p-4 rounded-2xl text-green-600"><i class="fas fa-shield-alt text-2xl"></i></div>
+                <div class="flex-1 text-left">
+                    <span class="block font-black text-slate-700 uppercase italic text-lg leading-none">Misi Jagoan</span>
+                    <span class="text-xs text-slate-400 font-bold uppercase mt-1 block">Lapor Perawatan Harian</span>
+                </div>
+            </button>
+
+            <!-- Tips Cepat -->
+            <button onclick="showScreen('tips')" class="bg-white p-6 rounded-3xl shadow-md flex items-center gap-5 border-b-4 border-slate-200 active:scale-95">
+                <div class="bg-amber-100 p-4 rounded-2xl text-amber-600"><i class="fas fa-lightbulb text-2xl"></i></div>
+                <div class="flex-1 text-left">
+                    <span class="block font-black text-slate-700 uppercase italic text-lg leading-none">Tips Cepat</span>
+                    <span class="text-xs text-slate-400 font-bold uppercase mt-1 block">Cara Merawat Luka</span>
+                </div>
+            </button>
+
+            <!-- Video Edukasi -->
+            <a href="https://youtube.com/shorts/7qo-x515eyE" target="_blank" class="bg-white p-6 rounded-3xl shadow-md flex items-center gap-5 border-2 border-red-200 active:scale-95">
+                <div class="bg-red-100 p-4 rounded-2xl text-red-600"><i class="fab fa-youtube text-2xl"></i></div>
+                <div class="flex-1 text-left">
+                    <span class="block font-black text-slate-700 uppercase italic text-lg leading-none">Video Edukasi</span>
+                    <span class="text-xs text-red-500 font-bold uppercase mt-1 block">Tonton di YouTube</span>
+                </div>
+            </a>
+
+            <!-- Leaflet/Buku Saku -->
+            <button onclick="showScreen('leaflet')" class="bg-white p-6 rounded-3xl shadow-md flex items-center gap-5 border-2 border-sky-400 active:scale-95">
+                <div class="bg-sky-100 p-4 rounded-2xl text-sky-600"><i class="fas fa-file-medical text-2xl"></i></div>
+                <div class="flex-1 text-left">
+                    <span class="block font-black text-slate-700 uppercase italic text-lg leading-none">Buku Saku</span>
+                    <span class="text-xs text-sky-600 font-bold uppercase mt-1 block italic">Panduan Lengkap Gambar</span>
+                </div>
+            </button>
+
+            <!-- Scan Kesehatan (Sekarang Aktif Membuka Kamera) -->
+            <label class="w-full bg-slate-800 text-white p-6 rounded-[2.5rem] shadow-xl flex flex-col items-center justify-center gap-2 mt-4 border-b-8 border-slate-950 cursor-pointer active:scale-95 transition-transform">
+                <input type="file" accept="image/*" capture="camera" class="hidden" onchange="handleCamera(this)">
+                <i class="fas fa-camera text-3xl text-sky-400 animate-pulse"></i>
+                <span class="font-black text-xl uppercase italic tracking-widest">SCAN KESEHATAN</span>
+                <span class="text-[10px] text-green-400 font-bold uppercase italic text-center">Foto Lukamu Untuk Dicek</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- SCREEN SCANNING (SIMULASI COOL) -->
+    <div id="screen-scanning" class="hidden fixed inset-0 bg-slate-900 z-50 flex flex-col items-center justify-center p-6 text-white">
+        <div class="relative w-64 h-80 border-4 border-sky-500 rounded-3xl overflow-hidden bg-slate-800 shadow-[0_0_30px_rgba(14,165,233,0.5)]">
+            <div class="animate-scan"></div>
+            <img id="preview-foto" class="w-full h-full object-cover opacity-50" src="">
+        </div>
+        <h2 class="mt-8 font-black text-2xl italic animate-pulse">ANALISIS LUKA...</h2>
+        <p class="text-sky-400 font-bold text-sm mt-2">SISTEM JAGOAN SEDANG BEKERJA</p>
+    </div>
+
+    <!-- SCREEN MISI -->
+    <div id="screen-misi" class="hidden p-6 max-w-md mx-auto">
+        <button onclick="showScreen('menu')" class="mb-6 flex items-center gap-2 font-black text-sky-600 uppercase italic bg-white px-4 py-2 rounded-full shadow-sm">
+            <i class="fas fa-chevron-left"></i> KEMBALI
+        </button>
+        <div class="bg-white p-8 rounded-[3rem] shadow-2xl border-4 border-green-50 text-center">
+            <h2 class="font-black text-green-600 text-xl tracking-widest mb-6 uppercase italic">Laporan Perawatan:</h2>
+            <div id="checklist-misi" class="space-y-3">
+                <label class="p-4 bg-slate-50 rounded-xl flex items-center gap-3 font-bold italic cursor-pointer">
+                    <input type="checkbox" class="w-6 h-6 item-check"> 1. Cuci tangan pakai sabun
+                </label>
+                <label class="p-4 bg-slate-50 rounded-xl flex items-center gap-3 font-bold italic cursor-pointer">
+                    <input type="checkbox" class="w-6 h-6 item-check"> 2. Semprotkan antiseptik
+                </label>
+                <label class="p-4 bg-slate-50 rounded-xl flex items-center gap-3 font-bold italic cursor-pointer">
+                    <input type="checkbox" class="w-6 h-6 item-check"> 3. Kompres kassa betadine
+                </label>
+                <label class="p-4 bg-slate-50 rounded-xl flex items-center gap-3 font-bold italic cursor-pointer">
+                    <input type="checkbox" class="w-6 h-6 item-check"> 4. Oleskan salep
+                </label>
+            </div>
+            <button id="btn-kirim" onclick="kirimLaporan()" class="w-full mt-8 bg-green-500 text-white font-black py-6 rounded-3xl shadow-lg uppercase italic text-xl">KIRIM LAPORAN! 🏆</button>
+        </div>
+    </div>
+
+    <!-- SCREEN TIPS -->
+    <div id="screen-tips" class="hidden p-6 max-w-md mx-auto">
+        <button onclick="showScreen('menu')" class="mb-6 flex items-center gap-2 font-black text-amber-600 uppercase italic bg-white px-4 py-2 rounded-full shadow-sm">
+            <i class="fas fa-chevron-left"></i> KEMBALI
+        </button>
+        <div class="bg-white p-8 rounded-[3rem] shadow-xl space-y-6">
+            <h2 class="text-xl font-black text-amber-600 italic uppercase text-center leading-none">Cara Perawatan Jagoan</h2>
+            <div class="space-y-4">
+                <div class="flex gap-4 items-center p-4 bg-slate-50 rounded-2xl border-l-4 border-blue-500 shadow-sm">
+                    <div class="bg-blue-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black">1</div>
+                    <p class="font-bold italic text-slate-700 text-xs uppercase">Cuci tangan dengan sabun sampai bersih.</p>
+                </div>
+                <div class="flex gap-4 items-center p-4 bg-slate-50 rounded-2xl border-l-4 border-sky-400 shadow-sm">
+                    <div class="bg-sky-400 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black">2</div>
+                    <p class="font-bold italic text-slate-700 text-xs uppercase">Semprotkan cairan antiseptik pada area sunat.</p>
+                </div>
+                <div class="flex gap-4 items-center p-4 bg-slate-50 rounded-2xl border-l-4 border-amber-500 shadow-sm">
+                    <div class="bg-amber-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black">3</div>
+                    <p class="font-bold italic text-slate-700 text-xs uppercase">Kompres dengan kassa yang diberi betadine.</p>
+                </div>
+                <div class="flex gap-4 items-center p-4 bg-slate-50 rounded-2xl border-l-4 border-orange-500 shadow-sm">
+                    <div class="bg-orange-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black">4</div>
+                    <p class="font-bold italic text-slate-700 text-xs uppercase">Oleskan salep tipis-tipis secara merata.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN LEAFLET -->
+    <div id="screen-leaflet" class="hidden p-6 max-w-md mx-auto">
+        <button onclick="showScreen('menu')" class="mb-6 flex items-center gap-2 font-black text-sky-600 uppercase italic bg-white px-4 py-2 rounded-full shadow-sm">
+            <i class="fas fa-chevron-left"></i> KEMBALI
+        </button>
+        <div class="bg-white p-4 rounded-[3rem] shadow-2xl border-4 border-sky-100 text-center">
+            <h2 class="text-xl font-black text-sky-800 italic uppercase mb-4 pt-4">Buku Saku Jagoan</h2>
+            <div class="bg-slate-100 rounded-2xl overflow-hidden mb-4 min-h-[300px] flex items-center justify-center">
+                <img src="https://lh3.googleusercontent.com/d/1zYMjVpp3L49y0meZCekgl50JETGU1mmY" alt="Panduan Perawatan" class="max-w-full h-auto">
+            </div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase italic pb-4 text-center">Gunakan dua jari untuk memperbesar gambar jika perlu.</p>
+        </div>
+    </div>
+
+    <script>
+        const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzUXFZac21xOLUZ94k3UYE0Gzd6pqGy6TLjEQJlRivwzoVKvvhKiwj6ciuD78nWuhRk/exec"; 
+        const WA_NUMBER = "628123456789"; // GANTI DENGAN NOMOR WA KAMU
+        
+        let globalNama = "";
+
+        function login() {
+            const nama = document.getElementById('input-nama').value;
+            if (nama) {
+                globalNama = nama;
+                document.getElementById('welcome-text').innerText = "HALO JAGOAN " + nama.toUpperCase() + "!";
+                showScreen('menu');
+            } else {
+                alert("Isi namamu dulu ya Jagoan!");
+            }
+        }
+
+        function showScreen(id) {
+            const screens = ['login', 'menu', 'misi', 'tips', 'leaflet', 'scanning'];
+            screens.forEach(s => {
+                const el = document.getElementById('screen-' + s);
+                if(el) el.classList.add('hidden');
+            });
+            document.getElementById('screen-' + id).classList.remove('hidden');
+        }
+
+        function handleCamera(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-foto').src = e.target.result;
+                    showScreen('scanning');
+                    
+                    // Efek scanning selama 3 detik
+                    setTimeout(() => {
+                        const pesan = `Halo Petugas, ini laporan foto luka dari Jagoan: ${globalNama}. Mohon dicek ya!`;
+                        const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
+                        
+                        alert("Analisis Selesai! Sekarang kirim foto ini ke WhatsApp Petugas ya!");
+                        window.location.href = waUrl;
+                    }, 3500);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function kirimLaporan() {
+            const checkboxes = document.querySelectorAll('.item-check');
+            const allChecked = Array.from(checkboxes).every(c => c.checked);
+
+            if (!allChecked) {
+                alert("Lengkapi semua misinya dulu ya Jagoan!");
+                return;
+            }
+
+            const btn = document.getElementById('btn-kirim');
+            btn.disabled = true;
+            btn.innerText = "MENGIRIM...";
+            btn.classList.add('bg-slate-400');
+
+            try {
+                await fetch(SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nama: globalNama })
+                });
+
+                alert("Laporan Berhasil Terkirim ke Petugas! Kamu hebat " + globalNama + "!");
+                checkboxes.forEach(c => c.checked = false);
+                showScreen('menu');
+            } catch (err) {
+                alert("Gagal mengirim laporan. Periksa koneksi internet atau script kamu.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "KIRIM LAPORAN! 🏆";
+                btn.classList.remove('bg-slate-400');
+            }
+        }
+    </script>
+</body>
+</html>
